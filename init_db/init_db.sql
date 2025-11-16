@@ -1,0 +1,20 @@
+-- Initial DB schema for weather logging
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'weather_logs')
+CREATE TABLE weather_logs (
+  id INT IDENTITY(1,1) PRIMARY KEY,
+  station_id VARCHAR(MAX),
+  timestamp DATETIMEOFFSET,
+  temperature FLOAT,
+  humidity FLOAT,
+  pressure FLOAT,
+  wind_speed FLOAT,
+  raw NVARCHAR(MAX),
+  received_at DATETIMEOFFSET DEFAULT SYSDATETIMEOFFSET()
+);
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'weather_invalid')
+CREATE TABLE weather_invalid (
+  id INT IDENTITY(1,1) PRIMARY KEY,
+  raw NVARCHAR(MAX),
+  reason VARCHAR(MAX),
+  received_at DATETIMEOFFSET DEFAULT SYSDATETIMEOFFSET()
+);

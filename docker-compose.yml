@@ -1,0 +1,95 @@
+version: '3.9'
+  rabbitmq:
+    image: rabbitmq:3.11-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics status || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    environment:
+      POSTGRES_USER: weather
+      POSTGRES_PASSWORD: weatherpass
+      POSTGRES_DB: weatherdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init_db:/docker-entrypoint-initdb.d:ro
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB} || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  producer:
+    build: ./producer
+    container_name: weather_producer
+    depends_on:
+      - rabbitmq
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      EXCHANGE: weather
+      ROUTING_KEY: station.logs
+      PRODUCE_INTERVAL: 2
+      METRICS_PORT: 8000
+    restart: always
+    ports:
+      - "8000:8000"
+
+  consumer:
+    build: ./consumer
+    container_name: weather_consumer
+    depends_on:
+      - rabbitmq
+      - postgres
+      - web
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      EXCHANGE: weather
+      QUEUE: weather_logs
+      ROUTING_KEY: station.logs
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: weatherdb
+      POSTGRES_USER: weather
+      POSTGRES_PASSWORD: weatherpass
+      METRICS_PORT: 8001
+      WEB_HOST: web
+      WEB_PORT: 80
+    restart: always
+    ports:
+      - "8001:8001"
+
+  web:
+    build: ./web
+    container_name: weather_web
+    depends_on:
+      - postgres
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: weatherdb
+      POSTGRES_USER: weather
+      POSTGRES_PASSWORD: weatherpass
+    ports:
+      - "8080:80"
+    restart: always
+
+volumes:
+  rabbitmq-data:
+  postgres-data:
