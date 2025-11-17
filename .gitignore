@@ -1,0 +1,94 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Virtualenv
+venv/
+ENV/
+.env/
+.venv/
+env/
+
+# Pyenv
+.python-version
+
+# mypy
+.mypy_cache/
+
+# Pytest
+.pytest_cache/
+
+# Coverage
+.coverage
+htmlcov/
+coverage.xml
+
+# VSCode
+.vscode/
+
+# JetBrains
+.idea/
+
+# Mac
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Environment variables and secrets
+.env
+.env.*
+secrets.yml
+
+# Docker
+docker-compose.override.yml
+*.log
+
+# Ignore local removed-by-agent marker
+._removed_by_agent/
+
+# Ignore compiled Rust/C/C++ artifacts sometimes created by dependencies
+target/
+
+# Misc
+*.swp
+*~
+
+# Keep project files
+!README.md
+!docker-compose.yml
+!init_db/**
+!producer/**
+!consumer/**
+!web/**
+
+# Ignore subfolder-local .gitignore files so local edits don't get tracked
+consumer/.gitignore
+producer/.gitignore
+web/.gitignore
+init_db/.gitignore
